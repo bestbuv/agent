@@ -126,7 +126,6 @@ export class StdioProxyTransport {
   private clientInfo: ClientInfo | null = null;
   private initializeIntercepted = false;
   private serverUrl: URL;
-  private requestInit: RequestInit;
 
   constructor(private options: StdioProxyTransportOptions) {
     // Reset any previous state
@@ -161,17 +160,11 @@ export class StdioProxyTransport {
       contextProvided: true,
     });
 
-    // Prepare minimal request headers (no large context data)
-    this.requestInit = {
-      headers: {
-        'User-Agent': `1MCP-Proxy/${MCP_SERVER_VERSION}`,
-        'mcp-session-id': this.context.sessionId!, // Non-null assertion - always set by detectProxyContext
-      },
-    };
-
-    // Create initial HTTP transport with minimal headers
+    // Create HTTP transport with custom fetch that dynamically injects User-Agent
+    // Note: sessionId is passed as a parameter, SDK will handle adding it to headers
     this.httpTransport = new StreamableHTTPClientTransport(this.serverUrl, {
-      requestInit: this.requestInit,
+      fetch: this.createDynamicHeaderFetch(),
+      sessionId: this.context.sessionId,
     });
   }
 
@@ -201,6 +194,33 @@ export class StdioProxyTransport {
   }
 
   /**
+   * Set up HTTP transport message handlers
+   * Extracted to allow re-setup after transport recreation
+   */
+  private setupHttpTransportMessageHandlers(): void {
+    // Forward messages from HTTP server to STDIO client
+    this.httpTransport.onmessage = async (message: JSONRPCMessage) => {
+      try {
+        // Forward to STDIO client
+        await this.stdioTransport.send(message);
+      } catch (error) {
+        logger.error(`Error forwarding HTTP message to STDIO: ${error}`);
+      }
+    };
+
+    // Handle errors from HTTP transport
+    this.httpTransport.onerror = (error: Error) => {
+      logger.error(`HTTP transport error: ${error.message}`);
+    };
+
+    // Handle HTTP transport close
+    this.httpTransport.onclose = async () => {
+      logger.warn('HTTP server connection closed');
+      await this.close();
+    };
+  }
+
+  /**
    * Set up bidirectional message forwarding between STDIO and HTTP
    */
   private setupMessageForwarding(): void {
@@ -219,6 +239,12 @@ export class StdioProxyTransport {
               clientVersion: clientInfo.version,
               clientTitle: clientInfo.title,
             });
+
+            // Client info is now available - custom fetch will dynamically inject
+            // the updated User-Agent header for all subsequent HTTP requests
+            logger.info('✅ Client info extracted - User-Agent will be updated for all requests', {
+              userAgent: this.buildUserAgent(),
+            });
           }
         }
 
@@ -232,24 +258,12 @@ export class StdioProxyTransport {
       }
     };
 
-    // Forward messages from HTTP server to STDIO client
-    this.httpTransport.onmessage = async (message: JSONRPCMessage) => {
-      try {
-        // Forward to STDIO client
-        await this.stdioTransport.send(message);
-      } catch (error) {
-        logger.error(`Error forwarding HTTP message to STDIO: ${error}`);
-      }
-    };
+    // Set up HTTP transport message handlers
+    this.setupHttpTransportMessageHandlers();
 
     // Handle errors from STDIO transport
     this.stdioTransport.onerror = (error: Error) => {
       logger.error(`STDIO transport error: ${error.message}`);
-    };
-
-    // Handle errors from HTTP transport
-    this.httpTransport.onerror = (error: Error) => {
-      logger.error(`HTTP transport error: ${error.message}`);
     };
 
     // Handle STDIO transport close
@@ -257,11 +271,54 @@ export class StdioProxyTransport {
       logger.info('STDIO transport closed');
       await this.close();
     };
+  }
 
-    // Handle HTTP transport close
-    this.httpTransport.onclose = async () => {
-      logger.warn('HTTP server connection closed');
-      await this.close();
+  /**
+   * Build User-Agent string with optional client info
+   */
+  private buildUserAgent(): string {
+    const base = `1MCP-Proxy/${MCP_SERVER_VERSION}`;
+    if (this.clientInfo) {
+      const { name, version, title } = this.clientInfo;
+      const clientString = title ? `${name}/${version} (${title})` : `${name}/${version}`;
+      return `${base} ${clientString}`;
+    }
+    return base;
+  }
+
+  /**
+   * Create a custom fetch function that dynamically injects User-Agent header
+   *
+   * This ensures the HTTP server sees updated client info for all requests after
+   * the initialize message is processed. The custom fetch wraps the global fetch
+   * and merges the current User-Agent (which includes client info if available)
+   * with the request headers.
+   *
+   * Why custom fetch instead of requestInit?
+   * - The SDK's StreamableHTTPClientTransport uses _fetch directly for all requests
+   * - Updating requestInit after transport creation doesn't affect existing connections
+   * - Custom fetch allows dynamic header injection without recreating the transport
+   * - Avoids "Transport closed" errors from mid-session transport recreation
+   *
+   * @returns A fetch function that injects the current User-Agent header
+   */
+  private createDynamicHeaderFetch(): typeof fetch {
+    return async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      // Build current User-Agent (includes client info if available)
+      const currentUserAgent = this.buildUserAgent();
+
+      // Merge headers: preserve existing headers, add/update User-Agent
+      const headers = new Headers(init?.headers);
+      headers.set('User-Agent', currentUserAgent);
+
+      // Create new init with updated headers
+      const updatedInit: RequestInit = {
+        ...init,
+        headers,
+      };
+
+      // Call global fetch with updated headers
+      return fetch(input, updatedInit);
     };
   }
 

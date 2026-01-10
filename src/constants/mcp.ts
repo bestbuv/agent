@@ -7,9 +7,14 @@ import { ClientCapabilities, ServerCapabilities } from '@modelcontextprotocol/sd
 export const MCP_CONFIG_FILE = 'mcp.json';
 export const MCP_INSTRUCTIONS_TEMPLATE_FILE = 'instructions-template.md';
 export const MCP_SERVER_NAME = '1mcp';
-export const MCP_SERVER_VERSION = '0.28.1';
+export const MCP_SERVER_VERSION = '0.29.0-beta5';
 
 export const MCP_URI_SEPARATOR = '_1mcp_';
+
+/**
+ * Default maximum number of MCP servers to load concurrently
+ */
+export const DEFAULT_MAX_CONCURRENT_LOADS = 5;
 
 export const MCP_SERVER_CAPABILITIES: ServerCapabilities = {
   completions: {},

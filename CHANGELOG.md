@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [unreleased]
+
+### 🚀 Features
+- Add parallel loading for sync and async paths by @xizhibei in [#208](https://github.com/1mcp-app/agent/pull/208)
+- Detect SSE client disconnect while preserving session by @xizhibei in [#210](https://github.com/1mcp-app/agent/pull/210)
+- Add client info to User-Agent via dynamic header injection by @xizhibei
+- Add client info to User-Agent header by @xizhibei in [#206](https://github.com/1mcp-app/agent/pull/206)
+- Add context-aware proxy mode with template support for MCP server configurations by @xizhibei in [#195](https://github.com/1mcp-app/agent/pull/195)
+
+### 🐛 Bug Fixes
+- Start new HTTP transport during recreation to prevent 'Transport closed' errors by @xizhibei
+- Refine pre-release detection logic in changelog configuration by @xizhibei
+- Adjust git-cliff args and change filter_unconventional setting by @xizhibei
+- Support semver pre-release formats in binary tests by @xizhibei
+- Check server capabilities before registering request handlers by @xizhibei
+
+### 💼 Other
+- Enhance cliff-release and cliff configuration for pre-release support by @xizhibei
+
+### 🚜 Refactor
+- Introduce named types and improve code modularity by @xizhibei in [#199](https://github.com/1mcp-app/agent/pull/199)
+
+
 ## [0.28.1] - 2025-12-25
 
 ### 🚀 Features
@@ -19,11 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### ⚙️ Miscellaneous Tasks
 - Update Node.js version to 24 by @xizhibei
-- Update version and changelog to 0.28.1 [skip ci] by @github-actions[bot]
 - Add provenance flag to npm publish step in workflow by @xizhibei
-- Update version and changelog to 0.28.2 [skip ci] by @github-actions[bot]
 - Remove NODE_AUTH_TOKEN from npm publish step in workflow by @xizhibei
-- Update version and changelog to 0.28.0 [skip ci] by @github-actions[bot]
 
 ## New Contributors
 * @triepod-ai made their first contribution in [#197](https://github.com/1mcp-app/agent/pull/197)
@@ -40,7 +60,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### ⚙️ Miscellaneous Tasks
 - Update stale issue and PR settings to reduce inactivity thresholds by @xizhibei
-- Update version and changelog to 0.27.4 [skip ci] by @github-actions[bot]
 
 ## New Contributors
 * @do-not-do-that made their first contribution in [#194](https://github.com/1mcp-app/agent/pull/194)
@@ -49,7 +68,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### ⚙️ Miscellaneous Tasks
 - Update @modelcontextprotocol/sdk to version 1.24.3 and adjust related dependencies in pnpm-lock.yaml; refactor MCP_CLIENT_CAPABILITIES structure in mcp.ts by @xizhibei
-- Update version and changelog to 0.27.3 [skip ci] by @github-actions[bot]
 
 
 ## [0.27.3] - 2025-11-27
@@ -57,15 +75,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 🚀 Features
 - Implement robust JSON schema validation with automatic error recovery by @xizhibei in [#175](https://github.com/1mcp-app/agent/pull/175)
 
-### ⚙️ Miscellaneous Tasks
-- Update version and changelog to 0.27.2 [skip ci] by @github-actions[bot]
-
 
 ## [0.27.2] - 2025-11-18
 
 ### ⚙️ Miscellaneous Tasks
 - Update macOS build environment to macos-15-intel by @xizhibei
-- Update version and changelog to 0.27.1 [skip ci] by @github-actions[bot]
 
 
 ## [0.27.1] - 2025-11-18
@@ -78,7 +92,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### ⚙️ Miscellaneous Tasks
 - Update .gitignore to include /specs and /openspec directories by @xizhibei
-- Update version and changelog to 0.27.0 [skip ci] by @github-actions[bot]
 
 
 ## [0.27.0] - 2025-10-29
@@ -93,7 +106,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update funding sources in FUNDING.yml by @xizhibei
 - Add ESLint and Prettier ignore files by @xizhibei
 - Update ESLint configuration and improve error handling by @xizhibei in [#159](https://github.com/1mcp-app/agent/pull/159)
-- Update version and changelog to 0.26.1 [skip ci] by @github-actions[bot]
 
 
 ## [0.26.1] - 2025-10-24
@@ -101,7 +113,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### ⚙️ Miscellaneous Tasks
 - Update @modelcontextprotocol/sdk to version 1.20.2 and add axios as a new dependency by @xizhibei
 - Update .gitignore to include .serena and .specify directories by @xizhibei
-- Update version and changelog to 0.26.0 [skip ci] by @github-actions[bot]
 
 
 ## [0.26.0] - 2025-10-23
@@ -110,30 +121,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Implement comprehensive MCP registry functionality by @xizhibei in [#138](https://github.com/1mcp-app/agent/pull/138)
 - Session restoration for streamable HTTP transport by @xizhibei in [#152](https://github.com/1mcp-app/agent/pull/152)
 
-### ⚙️ Miscellaneous Tasks
-- Update version and changelog to 0.25.5 [skip ci] by @github-actions[bot]
-
 
 ## [0.25.5] - 2025-10-22
 
 ### ⚙️ Miscellaneous Tasks
 - Remove .cursorindexingignore file by @xizhibei
 - Optimize Dockerfile for dependency installation by @xizhibei
-- Update version and changelog to 0.25.4 [skip ci] by @github-actions[bot]
 
 
 ## [0.25.4] - 2025-10-13
 
 ### ⚙️ Miscellaneous Tasks
 - Refine Dockerfile for improved environment setup by @xizhibei
-- Update version and changelog to 0.25.3 [skip ci] by @github-actions[bot]
 
 
 ## [0.25.3] - 2025-10-13
 
 ### ⚙️ Miscellaneous Tasks
 - Update Dockerfile for improved installation process by @xizhibei
-- Update version and changelog to 0.25.2 [skip ci] by @github-actions[bot]
 
 
 ## [0.25.2] - 2025-10-13
@@ -901,6 +906,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * @xizhibei made their first contribution in [#1](https://github.com/1mcp-app/agent/pull/1)
 * @dependabot[bot] made their first contribution
 
+[unreleased]: https://github.com/1mcp-app/agent/compare/v0.28.1..HEAD
 [0.28.1]: https://github.com/1mcp-app/agent/compare/v0.28.0..v0.28.1
 [0.28.0]: https://github.com/1mcp-app/agent/compare/v0.27.4..v0.28.0
 [0.27.4]: https://github.com/1mcp-app/agent/compare/v0.27.3..v0.27.4
