@@ -9,6 +9,12 @@ import { getDefaultInstructionsTemplatePath } from '@src/constants.js';
 import { getConfigDir } from '@src/constants.js';
 import { FlagManager } from '@src/core/flags/flagManager.js';
 import { InstructionAggregator } from '@src/core/instructions/instructionAggregator.js';
+import {
+  getInstructionProfile,
+  getMissingRequiredProfileVariables,
+  InstructionProfileVariables,
+  renderInstructionProfile,
+} from '@src/core/instructions/instructionProfiles.js';
 import { formatValidationError, validateTemplateContent } from '@src/core/instructions/templateValidator.js';
 import { LoadingSummary } from '@src/core/loading/loadingStateTracker.js';
 import { McpLoadingManager } from '@src/core/loading/mcpLoadingManager.js';
@@ -60,6 +66,9 @@ export interface ServeOptions {
   'enable-internal-tools': boolean;
   'internal-tools'?: string;
   'instructions-template'?: string;
+  'instructions-profile'?: string;
+  'profile-location'?: string;
+  'profile-product'?: string;
 }
 
 /**
@@ -136,6 +145,56 @@ function loadInstructionsTemplate(templatePath?: string, configDir?: string): st
 
     return undefined;
   }
+}
+
+/**
+ * Generate custom template from a built-in instruction profile.
+ * Returns undefined when profile is not set so file/default loading can continue.
+ */
+function loadInstructionProfileTemplate(options: {
+  profileId?: string;
+  location?: string;
+  product?: string;
+}): string | undefined {
+  const { profileId, location, product } = options;
+  if (!profileId) {
+    return undefined;
+  }
+
+  const profile = getInstructionProfile(profileId);
+  if (!profile) {
+    logger.error(`Unknown instructions profile: ${profileId}`);
+    process.exit(1);
+  }
+
+  const variables: InstructionProfileVariables = {
+    location,
+    product,
+  };
+  const missingVariables = getMissingRequiredProfileVariables(profile.id, variables);
+  if (missingVariables.length > 0) {
+    logger.error(
+      `Instructions profile "${profile.id}" requires the following missing options: ${missingVariables.map((v) => `--profile-${v}`).join(', ')}`,
+    );
+    process.exit(1);
+  }
+
+  const renderedTemplate = renderInstructionProfile(profile.id, variables);
+  const validationResult = validateTemplateContent(renderedTemplate, `builtin-profile:${profile.id}`);
+  if (!validationResult.valid) {
+    logger.error(`Failed to render instructions profile "${profile.id}": ${formatValidationError(validationResult)}`);
+    process.exit(1);
+  }
+
+  logger.info(`Loaded built-in instructions profile: ${profile.id}`);
+  debugIf(() => ({
+    message: 'Built-in profile template loaded',
+    meta: {
+      profileId: profile.id,
+      templateLength: renderedTemplate.length,
+    },
+  }));
+  return renderedTemplate;
 }
 
 /**
@@ -355,7 +414,21 @@ export async function serveCommand(parsedArgv: ServeOptions): Promise<void> {
       await setupServer(configFilePath);
 
     // Load custom instructions template if provided (applies to all transport types)
-    const customTemplate = loadInstructionsTemplate(parsedArgv['instructions-template'], parsedArgv['config-dir']);
+    // Priority: explicit template file > built-in profile template > default config template file
+    if (parsedArgv['instructions-template'] && parsedArgv['instructions-profile']) {
+      logger.warn(
+        'Both --instructions-template and --instructions-profile were provided. The template file takes precedence.',
+      );
+    }
+
+    let customTemplate = loadInstructionsTemplate(parsedArgv['instructions-template'], parsedArgv['config-dir']);
+    if (!customTemplate) {
+      customTemplate = loadInstructionProfileTemplate({
+        profileId: parsedArgv['instructions-profile'],
+        location: parsedArgv['profile-location'],
+        product: parsedArgv['profile-product'],
+      });
+    }
 
     let expressServer: ExpressServer | undefined;
 

@@ -265,3 +265,69 @@ describe('serveCommand - config-dir session isolation', () => {
     });
   });
 });
+
+describe('serveCommand instruction profile options', () => {
+  it('should include profile-generated template when instructions-profile is provided', async () => {
+    const options: ServeOptions = {
+      transport: 'stdio',
+      port: 3050,
+      host: '127.0.0.1',
+      pagination: false,
+      auth: false,
+      'enable-auth': false,
+      'enable-scope-validation': true,
+      'enable-enhanced-security': false,
+      'session-ttl': 1440,
+      'trust-proxy': 'loopback',
+      'health-info-level': 'minimal',
+      'rate-limit-window': 15,
+      'rate-limit-max': 100,
+      'enable-async-loading': false,
+      'async-min-servers': 1,
+      'async-timeout': 30000,
+      'async-batch-notifications': true,
+      'async-batch-delay': 100,
+      'async-notify-on-ready': true,
+      'enable-config-reload': true,
+      'config-reload-debounce': 500,
+      'enable-env-substitution': true,
+      'enable-session-persistence': true,
+      'session-persist-requests': 100,
+      'session-persist-interval': 5,
+      'session-background-flush': 60,
+      'enable-client-notifications': true,
+      'enable-internal-tools': false,
+      'instructions-profile': 'ecommerce-research',
+      'profile-location': 'Berlin, Germany',
+      'profile-product': 'Nintendo Switch OLED',
+    };
+
+    const setupServerModule = await import('@src/server.js');
+    const setupServerMock = vi.mocked(setupServerModule.setupServer);
+    const templateValidatorModule = await import('@src/core/instructions/templateValidator.js');
+    vi.mocked(templateValidatorModule.validateTemplateContent).mockReturnValue({ valid: true });
+    const connectTransportMock = vi.fn().mockResolvedValue(undefined);
+
+    setupServerMock.mockResolvedValue({
+      serverManager: {
+        connectTransport: connectTransportMock,
+        getServer: vi.fn(),
+        getTransports: vi.fn().mockReturnValue(new Map()),
+      },
+      loadingManager: {
+        on: vi.fn(),
+      },
+      asyncOrchestrator: undefined,
+      instructionAggregator: {
+        cleanup: vi.fn(),
+      },
+    } as any);
+
+    await serveCommand(options);
+
+    const connectCall = connectTransportMock.mock.calls[0];
+    const connectOptions = connectCall[2];
+    expect(connectOptions.customTemplate).toContain('Nintendo Switch OLED');
+    expect(connectOptions.customTemplate).toContain('Berlin, Germany');
+  });
+});

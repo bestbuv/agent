@@ -63,6 +63,16 @@ The serve command supports all configuration options. Here are the most commonly
 - **`--enable-session-persistence`** - Enable HTTP session persistence
 - **`--enable-client-notifications`** - Enable real-time client notifications
 
+### Built-in Instruction Profile Options
+
+- **`--instructions-profile <profile>`** - Use a built-in instruction profile
+- **`--profile-location <location>`** - Location input for profile templates
+- **`--profile-product <product>`** - Product input for profile templates
+
+Available profile values:
+
+- `ecommerce-research` - Focused e-commerce research agent that recommends the best purchase option for a given location and product
+
 ### Logging Options
 
 - **`--log-level <level>`** - Set log level (`debug`, `info`, `warn`, `error`)
@@ -161,6 +171,25 @@ npx -y @1mcp/agent serve \
   --enable-client-notifications=false \
   --log-level=warn
 ```
+
+### E-commerce Purchase Research Agent Profile
+
+```bash
+# Start 1MCP with a focused e-commerce research agent profile
+npx -y @1mcp/agent serve \
+  --instructions-profile=ecommerce-research \
+  --profile-location="Berlin, Germany" \
+  --profile-product="Nintendo Switch OLED"
+```
+
+The `ecommerce-research` profile instructs the connected LLM to:
+
+- Compare multiple merchants and listings
+- Normalize total buyer cost (item + shipping + known fees)
+- Weigh delivery speed, seller trust, return/warranty protections, and product fit
+- Produce one clear winner plus alternatives with source links
+
+> **Priority rule:** If both `--instructions-template` and `--instructions-profile` are provided, the custom template file takes precedence.
 
 ### Environment Variable Substitution
 
