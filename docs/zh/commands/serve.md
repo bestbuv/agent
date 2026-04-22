@@ -48,6 +48,16 @@ serve 命令支持所有配置选项。以下是最常用的选项：
 - **`--enable-session-persistence`** - 启用 HTTP 会话持久化
 - **`--enable-client-notifications`** - 启用实时客户端通知
 
+### 内置指令配置模板选项
+
+- **`--instructions-profile <profile>`** - 使用内置指令配置模板
+- **`--profile-location <location>`** - 配置模板的地点参数
+- **`--profile-product <product>`** - 配置模板的商品参数
+
+可用配置模板：
+
+- `ecommerce-research` - 聚焦电商购买研究，根据地点和商品推荐最佳购买方案
+
 ### 日志选项
 
 - **`--log-level <level>`** - 设置日志级别（`debug`、`info`、`warn`、`error`）
@@ -146,6 +156,25 @@ npx -y @1mcp/agent serve \
   --enable-client-notifications=false \
   --log-level=warn
 ```
+
+### 电商购买研究 Agent 配置模板
+
+```bash
+# 使用聚焦电商研究的内置指令配置模板启动 1MCP
+npx -y @1mcp/agent serve \
+  --instructions-profile=ecommerce-research \
+  --profile-location="Berlin, Germany" \
+  --profile-product="Nintendo Switch OLED"
+```
+
+`ecommerce-research` 配置模板会引导连接的 LLM：
+
+- 比较多个商家与商品链接
+- 统一计算买家总成本（商品价格 + 运费 + 已知费用）
+- 综合考虑配送时效、卖家可信度、退换/保修和商品匹配度
+- 给出一个明确最优选项，并附带备选与来源链接
+
+> **优先级规则：** 如果同时提供 `--instructions-template` 和 `--instructions-profile`，则优先使用自定义模板文件。
 
 ### 环境变量替换
 

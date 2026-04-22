@@ -1,4 +1,5 @@
 import { HOST, PORT } from '@src/constants.js';
+import { listInstructionProfileIds } from '@src/core/instructions/instructionProfiles.js';
 import { globalOptions } from '@src/globalOptions.js';
 
 import type { Argv } from 'yargs';
@@ -189,6 +190,22 @@ export const serverOptions = {
     type: 'string' as const,
     default: undefined,
   },
+  'instructions-profile': {
+    describe: 'Built-in instruction profile to generate focused agent behavior',
+    type: 'string' as const,
+    choices: listInstructionProfileIds(),
+    default: undefined,
+  },
+  'profile-location': {
+    describe: 'Location input for profile templates (for example: "San Francisco, CA" or "Germany")',
+    type: 'string' as const,
+    default: undefined,
+  },
+  'profile-product': {
+    describe: 'Product input for profile templates (for example: "MacBook Air M3 16GB/512GB")',
+    type: 'string' as const,
+    default: undefined,
+  },
 };
 
 /**
@@ -212,6 +229,10 @@ export function setupServeCommand(yargs: Argv): Argv {
           ['$0 serve --internal-tools="search,list,status"', 'Enable specific internal tools'],
           ['$0 serve --internal-tools="discovery,management"', 'Enable tools by category'],
           ['$0 serve --instructions-template=./custom-template.md', 'Use custom instructions template'],
+          [
+            '$0 serve --instructions-profile=ecommerce-research --profile-location="Berlin, Germany" --profile-product="Nintendo Switch OLED"',
+            'Use built-in e-commerce purchase research profile',
+          ],
         ]).epilogue(`
 TRANSPORT OPTIONS:
   stdio: Use stdin/stdout for communication (for programmatic use)
@@ -230,6 +251,12 @@ CUSTOM TEMPLATES:
   Use --instructions-template to customize the instructions template sent to clients.
   Template files use Handlebars syntax with variables like {{serverCount}}, {{serverList}}, etc.
   Defaults to instructions-template.md in your config directory.
+
+BUILT-IN INSTRUCTION PROFILES:
+  Use --instructions-profile to generate focused instruction templates.
+  Current profiles:
+  • ecommerce-research (requires --profile-location and --profile-product)
+  Profile-generated templates are used only when --instructions-template is not set.
 
 INTERNAL TOOLS:
   Use --enable-internal-tools to enable ALL internal MCP management tools.
