@@ -304,6 +304,8 @@ describe('serveCommand instruction profile options', () => {
 
     const setupServerModule = await import('@src/server.js');
     const setupServerMock = vi.mocked(setupServerModule.setupServer);
+    const templateValidatorModule = await import('@src/core/instructions/templateValidator.js');
+    vi.mocked(templateValidatorModule.validateTemplateContent).mockReturnValue({ valid: true });
     const connectTransportMock = vi.fn().mockResolvedValue(undefined);
 
     setupServerMock.mockResolvedValue({
